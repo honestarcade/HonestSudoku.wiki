@@ -66,3 +66,14 @@ Attempt limits (`defaultMaxAttempts`): 50 for 4×4, 10 000 for 6×6, 2 000 for 9
 ## Hints and check
 
 `nextHint` returns the first naked single in cell order, else the first hidden single walking units in the design's order, else a "harder step" that reveals the first empty cell's value. With explanations off, singles say only `Try R<r>C<c>.`. `check` lists wrong entries and counts cells to go. All sentences are in `strings.dart`, verbatim from the design (including `1 cells to go.`).
+
+## Off-thread generation
+
+`generateInIsolate(GenerationRequest(shape, seed, difficulty))` runs the generator in a background isolate and returns a stream: `GenerationProgress(fraction, phase)` events that never fall — `phase` is the loading screen's label, GENERATING below 45 %, CARVING GIVENS below 85 %, READY above — then exactly one `GenerationDone(puzzle)` or `GenerationFailedEvent(reason)`, and the stream closes.
+
+- **Time ceiling.** `kGenerationCeiling` is 15 seconds. Past it the isolate is killed and the reason is `GenerationTimeout`. This is the documented fallback for a slow 16×16 request: the player gets a clear failure, never an endless spinner.
+- **Cancel.** Cancelling the subscription (the player backs out of the loading screen) kills the isolate within 100 ms.
+- **Failures are events, never stream errors:** `AttemptsExhausted` (the generator used every attempt, with the seed), `UnexpectedError` (anything else), `GenerationTimeout`. An unsupported size and difficulty throws `UnsupportedDifficulty` before any stream exists.
+- The wrapper owns the clock and timer; the generator itself reads neither, which is what keeps it deterministic. The source guard allows the clock in `isolate_generator.dart` alone.
+
+Host timings: `flutter test --tags bench` prints a table per size and band and asserts host medians (9×9 under 0.5 s, 16×16 Easy–Expert under 3 s, 16×16 Evil under 8 s). The phone budgets — 9×9 within 1 s, 16×16 within 5 s — are measured on hardware in M6.
