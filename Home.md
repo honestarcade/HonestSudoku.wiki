@@ -22,3 +22,4 @@ There is no playable game in this release. The next milestone is the generator a
 - [SECURITY.md](https://github.com/honestarcade/HonestSudoku/blob/main/SECURITY.md): how to report a vulnerability.
 - [Issues](https://github.com/honestarcade/HonestSudoku/issues): epics, stories, and milestones.
 - [Engine](Engine): the Sudoku engine — API, difficulty ladder, which sizes offer which bands.
+- [Game model](Game-model): the rules of play — settings, verbs, and where they differ from the prototype.
